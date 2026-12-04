@@ -30,7 +30,8 @@ import { Logo } from './components/Icons.jsx'
 
 
 function PublicOnly({ children }) {
-  const { user } = useApp()
+  const { user, authReady } = useApp()
+  if (!authReady) return <div className="page"><p className="muted">Connecting to WashQ…</p></div>
   if (user) return <Navigate to={ROLE_HOME[user.role]} replace />
   return children
 }
@@ -49,7 +50,7 @@ function NotFound() {
     <div className="notfound">
       <Logo size={48} />
       <h1>Page not found - 404</h1>
-      <p>The page you followed does not exist in this prototype.</p>
+      <p>The page you followed does not exist.</p>
       <Button as="a" href={user ? ROLE_HOME[user.role] : '/signin'}>Go to WashQ</Button>
     </div>
   )
@@ -102,6 +103,7 @@ export function App() {
 }
 
 function RoleHome() {
-  const { user } = useApp()
+  const { user, authReady } = useApp()
+  if (!authReady) return <div className="page"><p className="muted">Connecting to WashQ…</p></div>
   return <Navigate to={user ? ROLE_HOME[user.role] : '/signin'} replace />
 }
