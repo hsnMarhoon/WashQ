@@ -1,0 +1,39 @@
+{
+  "name": "washq-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WashQ REST API — KFUPM dormitory laundry management (SWE 363 Phase 5)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/seed/run.js",
+    "seed:reset": "node src/seed/run.js --reset",
+    "test": "node --test --test-concurrency=1 tests/",
+    "test:watch": "node --test --watch tests/",
+    "check": "node --check src/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "luxon": "^3.7.1",
+    "mongoose": "^8.19.1",
+    "morgan": "^1.10.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.2.0",
+    "nodemon": "^3.1.10",
+    "supertest": "^7.1.4"
+  }
+}
