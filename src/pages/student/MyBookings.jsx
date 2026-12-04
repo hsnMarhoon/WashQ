@@ -41,8 +41,8 @@ export function MyBookings() {
 
   const machineOf = (b) => state.machines.find((m) => m.id === b.machineId)
 
-  const confirmCancel = () => {
-    const res = cancelBooking(cancelTarget.id)
+  const confirmCancel = async () => {
+    const res = await cancelBooking(cancelTarget.id)
     if (res.ok) {
       const m = machineOf(cancelTarget)
       setCancelled({ booking: cancelTarget, machine: m })
@@ -54,8 +54,8 @@ export function MyBookings() {
     }
   }
 
-  const joinFromCancel = (type) => {
-    const res = joinQueue(type)
+  const joinFromCancel = async (type) => {
+    const res = await joinQueue(type)
     if (res.ok) {
       toast(`Joined the ${type} queue at position ${res.position}.`)
       navigate('/app/queue')

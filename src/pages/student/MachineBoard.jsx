@@ -23,7 +23,7 @@ const STATUS_FILTERS = [
 ]
 
 export function MachineBoard() {
-  const { state, user, joinQueue, leaveQueue, claimTurn, skipTurn, toast, flagUnattended } = useApp()
+  const { state, user, joinQueue, leaveQueue, claimTurn, skipTurn, toast, flagUnattended, refresh } = useApp()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const now = useNow(15000)
@@ -87,8 +87,8 @@ export function MachineBoard() {
 
   const quiet = '6–9 AM'
 
-  const startQueue = (queueType) => {
-    const res = joinQueue(queueType)
+  const startQueue = async (queueType) => {
+    const res = await joinQueue(queueType)
     if (!res.ok) {
       if (res.error === 'already') toast('You are already in that queue.', 'info')
       else if (res.error === 'suspended') toast('Suspended accounts cannot join queues.', 'error')
@@ -104,8 +104,8 @@ export function MachineBoard() {
     setFlagAck(false)
   }
 
-  const submitFlag = () => {
-    const res = flagUnattended(flagMachine.id)
+  const submitFlag = async () => {
+    const res = await flagUnattended(flagMachine.id)
     if (!res.ok) {
       if (res.error === 'already') toast('This load has already been flagged. Staff have been notified.', 'info')
       else if (res.error === 'running') toast('This machine is still running. You can flag it when the cycle ends.', 'error')
@@ -132,7 +132,7 @@ export function MachineBoard() {
         </div>
         <div className="page-actions">
           <Button variant="secondary" icon="qr" onClick={() => navigate('/app/checkin')}>Scan machine QR</Button>
-          <Button variant="ghost" icon="refresh" onClick={() => { setLastUpdated(Date.now()); toast('Machine status refreshed.', 'info') }}>
+          <Button variant="ghost" icon="refresh" onClick={async () => { await refresh({ silent: false }); setLastUpdated(Date.now()); toast('Machine status refreshed.', 'info') }}>
             Refresh
           </Button>
         </div>
@@ -262,10 +262,10 @@ export function MachineBoard() {
                 </p>
                 <div className="claim-count"><Countdown to={myClaim.endsAt} prefix="Expires in" /></div>
                 <div className="claim-actions">
-                  <Button size="sm" onClick={() => { const r = claimTurn(); if (r.ok) { toast('Machine claimed. Scan the QR to check in.'); navigate(`/app/checkin?booking=${r.booking.id}`) } }}>
+                  <Button size="sm" onClick={async () => { const r = await claimTurn(); if (r.ok) { toast('Machine claimed. Scan the QR to check in.'); navigate(`/app/checkin?booking=${r.booking.id}`) } else { toast(r.error === 'limit' ? `You already have ${r.max} upcoming bookings.` : 'Could not claim this turn.', 'error') } }}>
                     Claim now
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => { skipTurn(); toast('Turn passed to the next student.', 'info') }}>Skip</Button>
+                  <Button size="sm" variant="ghost" onClick={async () => { const r = await skipTurn(); if (r.ok) toast('Turn passed to the next student.', 'info') }}>Skip</Button>
                 </div>
               </div>
             ) : myQueue.length ? (
@@ -276,7 +276,7 @@ export function MachineBoard() {
                       <strong>{q.type === 'washer' ? 'Washers' : 'Dryers'}</strong>
                       <span className="muted small">Position {q.position} of {q.size}</span>
                     </div>
-                    <Button size="sm" variant="ghost" onClick={() => { leaveQueue(q.type); toast(`Left the ${q.type} queue.`, 'info') }}>Leave</Button>
+                    <Button size="sm" variant="ghost" onClick={async () => { await leaveQueue(q.type); toast(`Left the ${q.type} queue.`, 'info') }}>Leave</Button>
                   </div>
                 ))}
                 <Link to="/app/queue" className="link-inline">Open queue status</Link>

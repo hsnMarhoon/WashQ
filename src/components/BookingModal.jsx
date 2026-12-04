@@ -16,6 +16,7 @@ export function BookingModal({ machine, booking = null, onClose, suspended = fal
   const [dayOffset, setDayOffset] = useState(initialDay)
   const [selected, setSelected] = useState('')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
   const day = dayOffset === 0 ? startOfDay() : tomorrowStart()
   const dayKey = day.getTime()
   const slots = useMemo(() => getSlots(machine, new Date(dayKey), state), [machine, dayKey, state])
@@ -28,20 +29,22 @@ export function BookingModal({ machine, booking = null, onClose, suspended = fal
     setError('')
   }, [dayOffset, machine.id])
 
-  const confirm = () => {
+  const confirm = async () => {
     if (!chosen) {
       setError('Choose a start time to continue.')
       return
     }
+    setSaving(true)
     const res = booking
-      ? rescheduleBooking(booking.id, chosen.start)
-      : bookSlot(machine.id, chosen.start)
+      ? await rescheduleBooking(booking.id, chosen.start)
+      : await bookSlot(machine.id, chosen.start)
+    setSaving(false)
     if (!res.ok) {
       if (res.error === 'taken') setError('That slot was just taken. Please choose another time.')
       else if (res.error === 'limit') setError(`You already have ${res.max} active bookings. Cancel one before booking another.`)
       else if (res.error === 'suspended') setError('Your account is suspended, so you cannot book right now.')
       else if (res.error === 'maintenance') setError('That time is blocked for maintenance. Choose another slot.')
-      else setError('This machine cannot be booked right now.')
+      else setError(res.message || 'This machine cannot be booked right now.')
       return
     }
     toast(
@@ -63,8 +66,8 @@ export function BookingModal({ machine, booking = null, onClose, suspended = fal
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button icon="calendar" onClick={confirm} disabled={suspended || !freeCount}>
-            {booking ? 'Save new time' : 'Confirm booking'}
+          <Button icon="calendar" onClick={confirm} disabled={suspended || !freeCount || saving}>
+            {saving ? 'Saving…' : booking ? 'Save new time' : 'Confirm booking'}
           </Button>
         </>
       }
