@@ -8,6 +8,7 @@ export function MaintenanceModal({ machine, onClose }) {
   const [duration, setDuration] = useState('60')
   const [note, setNote] = useState('')
   const [formError, setFormError] = useState('')
+  const [saving, setSaving] = useState(false)
   const startMs = new Date(start).getTime()
   const endMs = startMs + Number(duration) * 60000
   const affectedBookingCount = state.bookings.filter(
@@ -18,24 +19,22 @@ export function MaintenanceModal({ machine, onClose }) {
       new Date(booking.end).getTime() > startMs
   ).length
 
-  function handleScheduleMaintenance() {
+  async function handleScheduleMaintenance() {
     if (!Number.isFinite(startMs) || startMs <= Date.now()) {
       return setFormError('Choose a future start time.')
     }
-    const result = scheduleMaintenance({
+    setSaving(true)
+    const result = await scheduleMaintenance({
       machineId: machine.id,
       start: new Date(startMs).toISOString(),
       duration: Number(duration),
       note: note.trim(),
     })
+    setSaving(false)
     if (!result.ok) {
-      return setFormError(
-        result.error === 'overlap'
-          ? 'This window overlaps another maintenance block.'
-          : 'Choose a duration between 15 minutes and 8 hours.'
-      )
+      return setFormError(result.errors?.start || result.errors?.duration || result.message)
     }
-    toast(`Maintenance scheduled. ${result.moved} booking(s) moved; ${result.cancelled} cancelled.`)
+    toast(`Maintenance scheduled. ${result.cancelled} booking(s) cancelled.`)
     onClose()
   }
   return (
@@ -49,7 +48,7 @@ export function MaintenanceModal({ machine, onClose }) {
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={handleScheduleMaintenance}>Schedule</Button>
+          <Button onClick={handleScheduleMaintenance} disabled={saving}>Schedule</Button>
         </>
       }
     >
@@ -79,8 +78,7 @@ export function MaintenanceModal({ machine, onClose }) {
           />
         </Field>
         <Banner tone="info">
-          {affectedBookingCount} upcoming booking(s) overlap this window. They will be moved where
-          possible or cancelled, and students notified.
+          {affectedBookingCount} upcoming booking(s) overlap this window. The affected bookings will be cancelled and students notified.
         </Banner>
         {formError && <Banner tone="danger">{formError}</Banner>}
       </div>
