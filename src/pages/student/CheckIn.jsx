@@ -38,10 +38,10 @@ export function CheckIn() {
         if (!selectedId && booking) setSelectedId(booking.id)
     }, [booking, selectedId])
 
-    const submit = (value) => {
+    const submit = async (value) => {
         if (!booking) return
         setError('')
-        const res = checkIn(booking.id, value)
+        const res = await checkIn(booking.id, value)
         if (!res.ok) {
         if (res.error === 'wrong') {
             setError(`That code belongs to ${res.scanned?.split('-')[1] || 'another machine'}, not ${machine?.label}. Scan the QR on the machine you booked.`)

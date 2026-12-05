@@ -52,7 +52,7 @@ export function ReportProblem() {
         setPhoto({ name: file.name, size: file.size })
     }
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault()
         const next = {}
         if (!machineId) next.machineId = 'Choose a machine.'
@@ -64,7 +64,7 @@ export function ReportProblem() {
         setErrors(next)
         return
         }
-        const res = reportFault({ machineId, category, description: desc, photoName: photo?.name || '' })
+        const res = await reportFault({ machineId, category, description: desc, photoName: photo?.name || '' })
         if (!res.ok) {
         setErrors(res.errors || {})
         return

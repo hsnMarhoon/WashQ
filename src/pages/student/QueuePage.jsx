@@ -40,8 +40,8 @@ export function QueuePage() {
 
     const myTurn = claimForMe
 
-    const doJoin = (type) => {
-        const res = joinQueue(type)
+    const doJoin = async (type) => {
+        const res = await joinQueue(type)
         if (!res.ok) {
         if (res.error === 'suspended') toast('Suspended accounts cannot join queues.', 'error')
         else if (res.error === 'already') toast('You are already in this queue.', 'info')
@@ -52,14 +52,18 @@ export function QueuePage() {
         toast(`Joined the ${type} queue at position ${res.position}. We will notify you when it is your turn.`)
     }
 
-    const doLeave = (type) => {
-        leaveQueue(type)
+    const doLeave = async (type) => {
+        const res = await leaveQueue(type)
+        if (!res.ok) {
+        toast('Could not leave the queue.', 'error')
+        return
+        }
         setLastAction(`left-${type}`)
         toast(`You left the ${type} queue.`, 'info')
     }
 
-    const doClaim = () => {
-        const res = claimTurn()
+    const doClaim = async () => {
+        const res = await claimTurn()
         if (res.ok) {
         toast('Machine claimed. Scan its QR to start the cycle.')
         navigate(`/app/checkin?booking=${res.booking.id}`)
@@ -113,7 +117,7 @@ export function QueuePage() {
             </div>
             <div className="claim-hero-foot">
                 <Button icon="check" onClick={doClaim}>Claim now</Button>
-                <Button variant="ghost" onClick={() => { const r = skipTurn(); if (r.ok) { toast('Turn passed to the next student.', 'info'); setLastAction('skip') } }}>
+                <Button variant="ghost" onClick={async () => { const r = await skipTurn(); if (r.ok) { toast('Turn passed to the next student.', 'info'); setLastAction('skip') } }}>
                 Skip my turn
                 </Button>
                 <span className="small muted">Claiming opens QR check-in. Your cycle starts after you scan.</span>

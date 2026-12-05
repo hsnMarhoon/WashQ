@@ -32,9 +32,9 @@ export function NotificationSettings() {
         setSaved(false)
     }
 
-    const save = (e) => {
+    const save = async (e) => {
         e.preventDefault()
-        const res = saveSettings({ channels, reminderLead })
+        const res = await saveSettings({ channels, reminderLead })
         if (!res.ok) {
         if (res.error === 'required') {
             const label = ALERTS.find((a) => a.key === res.field)?.title || 'This alert'
