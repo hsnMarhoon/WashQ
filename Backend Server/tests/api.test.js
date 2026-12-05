@@ -59,7 +59,7 @@ async function freeSlot(token, machineId, after = Date.now()) {
 }
 
 before(async () => {
-  memory = await MongoMemoryServer.create()
+  memory = await MongoMemoryServer.create({ instance: { args: ['--nounixsocket'] } })
   const [{ connectDatabase }, { createApp }, { seedDatabase }] = await Promise.all([
     import('../src/config/database.js'),
     import('../src/app.js'),
