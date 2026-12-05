@@ -24,21 +24,28 @@ export function Announcements() {
   const [end, setEnd] = useState('')
   const [blockBookings, setBlockBookings] = useState(false)
   const [errors, setErrors] = useState({})
+  const [saving, setSaving] = useState(false)
   const assignedBuildingIds = buildings.map((booking) => booking.id)
   const announcements = state.announcements.filter((announcement) =>
     announcement.buildingIds.some((id) => assignedBuildingIds.includes(id))
   )
 
-  function handlePublishAnnouncement(event) {
+  async function handlePublishAnnouncement(event) {
     event.preventDefault()
-    const result = publishAnnouncement({
+    const begins = new Date(start)
+    const ends = new Date(end)
+    if (!Number.isFinite(begins.getTime())) return setErrors({ start: 'Choose a start time.' })
+    if (!(ends > begins)) return setErrors({ end: 'Choose an end time after the start.' })
+    setSaving(true)
+    const result = await publishAnnouncement({
       buildingIds: selectedBuildingIds,
       title,
       message,
-      start,
-      end,
-      blockBookings: blockBookings,
+      start: begins.toISOString(),
+      end: ends.toISOString(),
+      blockBookings,
     })
+    setSaving(false)
     if (!result.ok) {
       return setErrors(
         result.errors || {
@@ -92,8 +99,9 @@ export function Announcements() {
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => {
-              endAnnouncement(a.id)
+            onClick={async () => {
+              const result = await endAnnouncement(a.id)
+              if (!result.ok) return setErrors({ form: result.message })
               toast('Announcement ended.')
             }}
           >
@@ -146,7 +154,7 @@ export function Announcements() {
             />
           </Field>
           <div className="form-grid">
-            <Field label="Starts" required error={errors.time}>
+            <Field label="Starts" required error={errors.start}>
               <Input
                 type="datetime-local"
                 value={start}
@@ -169,7 +177,7 @@ export function Announcements() {
           />
           {errors.form && <Banner tone="danger">{errors.form}</Banner>}
           <div>
-            <Button type="submit">Publish announcement</Button>
+            <Button type="submit" disabled={saving}>Publish announcement</Button>
           </div>
         </form>
       </Card>
