@@ -128,3 +128,17 @@ position.
 **Checked:** triggered each demo action and confirmed the matching wireframe state
 (cycle finished, claim window, expired claim, expired check-in, slot conflict) appears
 without a page reload.
+
+## Phase 5 – Back-End
+
+| ID | Member | Tool (model) | Purpose | Files affected |
+| --- | --- | --- | --- | --- |
+| C01 | Mohamed Bukannan | Claude (Opus 5.5) | Review milestone requirements and draft notification, report, statistics, inventory, tests and release documentation artifacts | See the team’s C01 and A01–A17 |
+| C04 | Usman Mir | ChatGPT (GPT-6.2 Sol) | Implement staff operations, restore missing API prerequisites, connect staff UI and verify against MongoDB | `Backend Server/src/{controllers,models,services,routes,validators}`, `Backend Server/docs/staff-smoke.sh`, staff pages, API client, Vite config and READMEs |
+| A18 | Usman Mir | ChatGPT (GPT-6.2 Sol) | Draft maintenance and room-closure behavior, scoped queries and booking conflict handling | Maintenance and announcement controllers/models, booking disruption service |
+| A19 | Usman Mir | ChatGPT (GPT-6.2 Sol) | Draft unattended flag resolution, notifications, audit storage and statistics | Flag, notification, fault and activity models, flag/stats controllers, activity and stats services |
+| A20 | Usman Mir | ChatGPT (GPT-6.2 Sol) | Wire and verify staff routes, repair front-end integration and document setup | Staff routes and validators, Express wiring, staff screens, cURL checklist and READMEs |
+
+Phase 5 verification used a disposable MongoDB database, the existing 26-test
+suite, 30 cURL checks and the React production build. The team evidence and
+individual declarations are maintained separately from this repository.
