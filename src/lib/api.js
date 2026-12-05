@@ -351,7 +351,7 @@ export const api = {
     return data(request(`/stats/report${qs(params)}`))
   },
   async activity(params) {
-    return data(request(`/stats/activity${qs(params)}`))
+    return request(`/stats/activity${qs(params)}`)
   },
 
   // Demo controls ----------------------------------------------------------
