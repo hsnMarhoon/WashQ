@@ -1,5 +1,6 @@
 import { asyncHandler } from '../utils/asyncHandler.js'
-import { activityFeed, generateReport, staffOverview, usageStats } from '../services/statsService.js'
+import { generateReport, staffOverview, usageStats } from '../services/statsService.js'
+import { activityFeed } from '../services/activityService.js'
 
 export const getOverview = asyncHandler(async (req, res) => {
   const data = await staffOverview(req.user, req.query.buildingId)

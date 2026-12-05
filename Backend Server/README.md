@@ -70,7 +70,7 @@ Built for **SWE 363-01 (Term 261) · Team 18 · Phase 5**.
 ## Project structure
 
 ```text
-Phase 5/backend/
+Backend Server/
 ├── src/
 │   ├── app.js                 # Express app (middleware, CORS, routes)
 │   ├── server.js              # HTTP server, DB connection, scheduler, shutdown
@@ -96,7 +96,7 @@ Requirements: **Node.js 18+**, npm, and a MongoDB connection string
 (MongoDB Atlas free tier works).
 
 ```bash
-cd "Phase 5/backend"
+cd "Backend Server"
 cp .env.example .env          # then fill in MONGODB_URI and JWT_SECRET
 npm install
 npm run seed:reset            # optional: create the demo dataset
@@ -412,6 +412,36 @@ Categories: `Not draining`, `Not heating`, `Leaking`, `Door stuck`,
 | PATCH | `/api/maintenance/:id` | Staff/Admin | Move / update / mark status |
 | DELETE | `/api/maintenance/:id` | Staff/Admin | Cancel a block |
 
+Example using an assigned staff account and a future timestamp:
+
+```bash
+curl -X POST http://localhost:5000/api/maintenance \
+  -H "Authorization: Bearer $STAFF_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"machineId":"812-D4","start":"2026-12-07T14:00:00+03:00","duration":60,"note":"Filter check"}'
+```
+
+```json
+{
+  "data": {
+    "maintenance": {
+      "id": "m-<id>",
+      "machineId": "812-D4",
+      "buildingId": "812",
+      "start": "2026-12-07T11:00:00.000Z",
+      "duration": 60,
+      "status": "scheduled"
+    },
+    "cancelledBookings": 0,
+    "movedBookings": 0
+  }
+}
+```
+
+Writes validate timestamps and the 15–480 minute duration. Overlapping active
+blocks return `409 MAINTENANCE_OVERLAP`. Adjacent windows are allowed.
+Cancellation changes the block status to `cancelled`.
+
 ### Announcements
 
 | Method | Path | Access | Description |
@@ -421,6 +451,11 @@ Categories: `Not draining`, `Not heating`, `Leaking`, `Door stuck`,
 | GET | `/api/announcements/:id` | Authenticated | Details |
 | PATCH | `/api/announcements/:id/end` | Staff/Admin | End now |
 | DELETE | `/api/announcements/:id` | Admin | Delete |
+
+Announcement creation takes `title`, `message`, `buildingIds`, ISO timestamps
+`start` and `end`, and optional `blockBookings`. The response is
+`{ data: { announcement, cancelledBookings } }`. Ending a closure releases its
+booking block. Students see active announcements for their own building.
 
 ### Inventory
 
@@ -441,7 +476,10 @@ Categories: `Not draining`, `Not heating`, `Leaking`, `Door stuck`,
 | GET | `/api/flags/:id` | Staff/Admin | Flag details |
 | PATCH | `/api/flags/:id/resolve` | Staff/Admin | Resolve with a reason + note |
 
-Flags escalate automatically after 15 minutes and notify the building staff.
+Flags escalate after 15 minutes and notify building staff. Resolve with
+`{"reason":"Moved to holding shelf","note":"Shelf A"}`. The save returns
+`{"data":{"flag":{...}}}` with the resolver and resolution time. Repeated
+resolution returns `409 FLAG_STATE`.
 
 ### Notifications
 
@@ -458,8 +496,14 @@ Flags escalate automatically after 15 minutes and notify the building staff.
 | --- | --- | --- |
 | GET | `/api/stats/overview?buildingId=` | KPI cards, open reports, low stock, today's maintenance |
 | GET | `/api/stats/usage?buildingId=&from=&to=` | Bookings, utilisation, peak hours, faults, no-show rate |
-| GET | `/api/stats/report?type=daily|weekly|monthly|faults|penalties&buildingId=&month=YYYY-MM&format=json|csv` | Report preview or CSV download |
+| GET | `/api/stats/report?type=monthly&buildingId=&month=YYYY-MM&format=csv` | Admin report in JSON or CSV |
 | GET | `/api/stats/activity?buildingId=&page=&limit=` | Audit feed |
+
+Usage `from` and `to` use `YYYY-MM-DD` in the application's time zone, with an
+inclusive `to` day. Usage responds with `{ data: { totals, peak, machines, faults,
+monthly } }`. Activity responds with `{ data: [...], pagination: { page, limit,
+total, pages } }`, newest first. Report types are `daily`, `weekly`, `monthly`,
+`faults`, and `penalties`.
 
 <details>
 <summary><strong>Example — download a monthly CSV</strong></summary>
@@ -557,6 +601,13 @@ Defaults come from each building: grace 10 min, claim 10 min, maxActive 1,
 horizon 2 days, 3 strikes → 7-day suspension.
 
 ## Testing
+
+`npm test` starts an isolated MongoDB process and exercises the Express app.
+For the staff HTTP smoke test, start the API on a disposable seeded database and
+provide `WASHQ_STAFF_TOKEN`, `WASHQ_STUDENT_TOKEN` and `WASHQ_ADMIN_TOKEN` through
+your shell. Run `bash docs/staff-smoke.sh` from this directory with cURL, jq and
+Node.js. `WASHQ_API_URL` defaults to `http://localhost:5000/api`.
+
 
 ```bash
 npm test
@@ -670,13 +721,13 @@ unset when using the Vite proxy.
 3. Add the deployment host's IP under **Network Access** (or `0.0.0.0/0` for a
    short-lived demo; restrict it afterwards).
 4. Copy the driver connection string and append the database name:
-   `mongodb+srv://<user>:<password>@<cluster>/washq?retryWrites=true&w=majority`.
+   `[REDACTED]`.
 
 ### Render / Railway / Fly.io
 
 | Setting | Value |
 | --- | --- |
-| Root directory | `Phase 5/backend` |
+| Root directory | `Backend Server` |
 | Build command | `npm ci` |
 | Start command | `npm start` |
 | Health check | `/api/health` |
@@ -723,8 +774,8 @@ The image runs as a non-root user and exposes a container health check.
   re-checked in each controller/service.
 - Every write is validated with zod, and Mongoose schemas enforce types, ranges,
   enums and lengths.
-- Helmet sets security headers; CORS is allow-listed in production; the API is
-  rate-limited (600 requests/15 min, 30 login attempts/15 min).
+- Helmet sets security headers; CORS is allow-listed in production; authentication routes use
+  a shared limit of 50 requests per 15 minutes.
 - Activation/reset tokens are stored as SHA-256 hashes and expire (24 h / 1 h).
 - `.env` and `node_modules/` are ignored; only `.env.example` is committed.
 - The repository never contains the real MongoDB URI, API keys or passwords.

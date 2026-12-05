@@ -43,16 +43,17 @@ export async function runTick(now = new Date()) {
       })
     }
 
-    // Keep announcement status in sync with their windows.
-    const announcements = await Announcement.find({ status: { $ne: 'expired' } })
-    for (const announcement of announcements) {
-      const next =
-        now < announcement.start ? 'scheduled' : now > announcement.end ? 'expired' : 'live'
-      if (announcement.status !== next) {
-        announcement.status = next
-        await announcement.save()
-      }
-    }
+    // Match persisted state so a room closure ended by staff cannot be reopened.
+    const [ended, started] = await Promise.all([
+      Announcement.updateMany(
+        { status: { $in: ['scheduled', 'live'] }, end: { $lte: now } },
+        { $set: { status: 'expired' } },
+      ),
+      Announcement.updateMany(
+        { status: 'scheduled', start: { $lte: now }, end: { $gt: now } },
+        { $set: { status: 'live' } },
+      ),
+    ])
 
     return {
       skipped: false,
@@ -61,7 +62,7 @@ export async function runTick(now = new Date()) {
       claimsExpired,
       noShows,
       flagsEscalated: flags.length,
-      announcements: announcements.length,
+      announcements: ended.modifiedCount + started.modifiedCount,
     }
   } finally {
     running = false

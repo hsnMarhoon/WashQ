@@ -14,8 +14,8 @@ const schema = z.object({
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:4173'),
   APP_TIMEZONE: z.string().default('Asia/Riyadh'),
   TICK_MS: z.coerce.number().int().min(1000).default(15000),
-  ENABLE_DEMO: booleanish.default(false),
-  SEED_ON_START: booleanish.default(false),
+  ENABLE_DEMO: booleanish.default('false'),
+  SEED_ON_START: booleanish.default('false'),
   BCRYPT_ROUNDS: z.coerce.number().int().min(8).max(15).default(10),
 })
 

@@ -56,7 +56,7 @@ export function StaffMachines() {
       Date.now() - new Date(historyEntry.date) <= 30 * 86400000
   )
 
-  function handleSaveRepair(returnToService) {
+  async function handleSaveRepair(returnToService) {
     if (workPerformed.trim().length < 10 || !(Number(hoursSpent) > 0)) {
       return setFormError(
         'Describe the work in at least 10 characters and enter time greater than zero.'
@@ -76,7 +76,7 @@ export function StaffMachines() {
       return setFormError('Choose distinct parts and quantities within available stock.')
     }
 
-    const result = logRepair(machine.id, {
+    const result = await logRepair(machine.id, {
       work: workPerformed,
       hours: Number(hoursSpent),
       parts: usedParts.map((part) => ({
@@ -95,7 +95,7 @@ export function StaffMachines() {
     setFormError('')
   }
 
-  function handleStatusChange(value) {
+  async function handleStatusChange(value) {
     if (value === 'available' && machine.status !== 'available') {
       setFormError('Use the repair log to return a machine to service.')
       setActiveTab('repair')
@@ -107,12 +107,13 @@ export function StaffMachines() {
       )
       return
     }
-    updateMachine(machine.id, {
+    const result = await updateMachine(machine.id, {
       status: value,
       outSince: machine.outSince || new Date().toISOString(),
       faultNote:
         value === 'out-of-order' ? 'Unavailable: awaiting staff inspection.' : machine.faultNote,
     })
+    if (!result.ok) return setFormError(result.message || 'Machine status could not be updated.')
     toast('Machine status updated.')
     setFormError('')
   }

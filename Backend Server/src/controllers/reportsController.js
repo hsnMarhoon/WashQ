@@ -97,7 +97,9 @@ export const getReport = asyncHandler(async (req, res) => {
 export const createReport = asyncHandler(async (req, res) => {
   const machine = await Machine.findById(req.body.machineId)
   if (!machine) throw ApiError.notFound('Machine not found', 'MACHINE_NOT_FOUND')
-  if (req.user.role !== 'admin' && req.user.role !== 'staff' && req.user.buildingId !== machine.buildingId) {
+  if (req.user.role !== 'admin' && !(req.user.role === 'staff'
+    ? (req.user.buildingIds || []).includes(machine.buildingId)
+    : req.user.buildingId === machine.buildingId)) {
     throw ApiError.forbidden('You can only report machines in your building', 'MACHINE_FORBIDDEN')
   }
 
@@ -156,6 +158,7 @@ export const confirmReport = asyncHandler(async (req, res) => {
   }
 
   report.status = 'confirmed'
+  report.confirmedAt ??= new Date()
   report.priority = req.body.priority
   report.staffNote = req.body.staffNote || report.staffNote
   await report.save()
