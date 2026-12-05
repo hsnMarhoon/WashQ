@@ -14,7 +14,7 @@ const channelsSchema = z
 export const registerSchema = z
     .object({
         fullName: trimmed(2, 80),
-        email: emailSchema,
+        email: emailSchema.refine((email) => email.endsWith('@kfupm.edu.sa'), 'Use your KFUPM email address'),
         studentId: studentIdSchema,
         buildingId: z.string().trim().min(1, 'Choose your building').max(12),
         room: z.string().trim().max(20).optional().default(''),

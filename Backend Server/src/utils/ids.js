@@ -13,5 +13,8 @@ async function sequence(name, prefix) {
 }
 
 export const bookingId = () => sequence('booking', 'b')
-export const reportId = () => sequence('report', 'R')
+export async function reportId() {
+  const reportNo = await sequence('report', 'R')
+  return { id: reportNo, reportNo }
+}
 export const flagId = () => sequence('flag', 'f')
