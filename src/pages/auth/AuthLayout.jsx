@@ -52,7 +52,7 @@ export function AuthLayout({ title, subtitle, children, footer, eyebrow }) {
             <li>Report a fault in under a minute</li>
             </ul>
 
-            <p className="auth-footnote">SWE 363-01 · Team 18 · Front-end prototype</p>
+            <p className="auth-footnote">SWE 363-01 · Team 18 · React + Express + MongoDB</p>
         </aside>
 
         <main className="auth-main">
@@ -66,8 +66,8 @@ export function AuthLayout({ title, subtitle, children, footer, eyebrow }) {
             {footer && <div className="auth-footer">{footer}</div>}
             </div>
             <div className="auth-legal">
-            <span>WashQ prototype</span>
-            <span>Data is stored locally in your browser</span>
+            <span>WashQ</span>
+            <span>Data is stored in MongoDB and served by the WashQ API</span>
             </div>
         </main>
         </div>

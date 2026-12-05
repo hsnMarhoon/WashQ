@@ -24,7 +24,7 @@ export function SignIn() {
     const [authError, setAuthError] = useState('')
     const [lockedMinutes, setLockedMinutes] = useState(0)
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault()
         setAuthError('')
         setLockedMinutes(0)
@@ -35,7 +35,7 @@ export function SignIn() {
         setErrors(next)
         if (Object.keys(next).length) return
 
-        const res = signIn(email, password)
+        const res = await signIn(email, password)
         if (!res.ok) {
         if (res.error === 'locked') {
             setLockedMinutes(res.minutes || 15)

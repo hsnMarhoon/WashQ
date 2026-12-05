@@ -27,15 +27,15 @@ export function SignUp() {
     const strength = checks.filter((c) => c.ok).length
     const strengthLabel = ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'][strength]
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault()
-        const res = register(form)
+        const res = await register(form)
         if (!res.ok) {
         setErrors(res.errors)
         return
         }
         setErrors({})
-        setDone({ userId: res.userId, email: form.email })
+        setDone({ userId: res.userId, activationToken: res.activationToken, email: form.email })
     }
 
     if (done) {
@@ -53,22 +53,30 @@ export function SignUp() {
             </p>
             <div className="auth-state-actions">
                 <Button
-                onClick={() => {
-                    activateAccount(done.userId)
+                onClick={async () => {
+                    if (!done.activationToken) {
+                        toast('Activation token is not available. Request a new link.', 'error')
+                        return
+                    }
+                    const res = await activateAccount(done.activationToken)
+                    if (!res.ok) {
+                        toast(res.form || 'Could not activate this account.', 'error')
+                        return
+                    }
                     toast('Account activated. You can sign in now.', 'success')
                     navigate('/signin', { state: { email: done.email } })
                 }}
                 icon="check-circle"
                 block
                 >
-                Open activation link (prototype)
+                Open activation link (demo)
                 </Button>
                 <button type="button" className="link-btn" onClick={() => setDone(null)}>
                 Use a different email
                 </button>
             </div>
             <p className="form-note">
-                This shortcut replaces the email step for the prototype demo.
+                This shortcut replaces the email step in the demo.
             </p>
             </div>
         </AuthLayout>

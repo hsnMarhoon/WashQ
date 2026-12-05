@@ -6,7 +6,7 @@ import { Banner, Button, Field, Input } from '../../components/ui.jsx'
 import { Icon } from '../../components/Icons.jsx'
 
 export function ResetPassword() {
-  const { setNewPassword, toast } = useApp()
+  const { setNewPassword, requestPasswordReset, toast } = useApp()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [step, setStep] = useState(params.get('expired') ? 'expired' : 'request')
@@ -26,20 +26,25 @@ export function ResetPassword() {
     [password, confirm],
   )
 
-  const request = (e) => {
+  const request = async (e) => {
     e.preventDefault()
     const next = {}
     if (!email.trim()) next.email = 'KFUPM email is required.'
     else if (!/^[^\s@]+@kfupm\.edu\.sa$/.test(email.trim())) next.email = 'Use your @kfupm.edu.sa email.'
     setErrors(next)
     if (Object.keys(next).length) return
+    const res = await requestPasswordReset(email)
+    if (!res.ok) {
+      setErrors(res.errors)
+      return
+    }
     setSent(true)
     setStep('sent')
   }
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault()
-    const res = setNewPassword(email, password, confirm)
+    const res = await setNewPassword(email, password, confirm)
     if (!res.ok) {
       setErrors(res.errors)
       return
@@ -77,7 +82,7 @@ export function ResetPassword() {
           <span className="auth-state-icon"><Icon name="mail" size={30} /></span>
           <p className="auth-state-copy">Open the link in the email to choose a new password. The link expires in 30 minutes.</p>
           <div className="auth-state-actions">
-            <Button block onClick={() => setStep('reset')} iconRight="arrow-right">Open reset link (prototype)</Button>
+            <Button block onClick={() => setStep('reset')} iconRight="arrow-right">Open reset link (demo)</Button>
             <button type="button" className="link-btn" onClick={() => setStep('request')}>Use a different email</button>
             <button type="button" className="link-btn" onClick={() => setStep('expired')}>Preview the expired state</button>
           </div>
