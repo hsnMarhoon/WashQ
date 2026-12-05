@@ -13,8 +13,8 @@
     "start": "node src/server.js",
     "seed": "node src/seed/run.js",
     "seed:reset": "node src/seed/run.js --reset",
-    "test": "node --test --test-concurrency=1 tests/",
-    "test:watch": "node --test --watch tests/",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:watch": "node --test --watch tests/*.test.js",
     "check": "node --check src/server.js"
   },
   "dependencies": {
