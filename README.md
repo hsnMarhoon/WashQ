@@ -35,8 +35,8 @@ deployment and front-end integration.
 ```bash
 cd "Backend Server"
 cp .env.example .env      # add MONGODB_URI and a strong JWT_SECRET
-npm install
-npm run seed:reset        # demo data (never run on real data)
+npm ci
+npm run seed              # populate a new local demo database
 npm run dev               # http://localhost:5000
 ```
 
@@ -90,7 +90,9 @@ deployment.
 ## Verification
 
 - 26 automated API tests pass (`npm test`).
-- All modules load and the server starts against MongoDB Atlas.
+- The API suite runs against an isolated MongoDB process.
+- All 30 requests in the staff cURL suite pass against a seeded MongoDB instance.
+- The React production build succeeds.
 - Health, login, booking, queue, report, staff, admin, stats and CSV endpoints
   were smoke-tested with the seeded data.
 - Input validation, role boundaries, building scoping and error envelopes are
@@ -98,20 +100,20 @@ deployment.
 
 ## Front-end integration
 
-The API is CORS-enabled for the Vite dev server (`http://localhost:5173`) and
-uses the standard `Authorization: Bearer <token>` header. The Phase 4 prototype
-remains local-first; `Backend Server/README.md` contains a mapping table from each
-front-end flow to its endpoint plus a ready-to-use `fetch` client and an
-optional Vite proxy configuration.
+Start the backend on port 5000, then run `npm ci` and `npm run dev` from the
+repository root. The Vite server sends relative `/api` requests to Express.
+For split hosting, set `VITE_API_URL` to the backend URL ending in `/api` and add
+the frontend origin to `CORS_ORIGINS`.
+
+Staff forms wait for the backend response. Maintenance and room closures cancel
+overlapping upcoming bookings. The activity feed preserves the API’s pagination
+envelope.
 
 ## Security and submission notes
 
 - `Backend Server/.env` is git-ignored. Only `.env.example` with placeholders is
   committed. Never commit the Atlas URI, database password, Atlas API keys or
   JWT secret.
-- The local Atlas key note that used to sit beside this README has been moved
-  outside the project. **Do not copy it back or submit it.** If those keys were
-  ever shared, rotate them in Atlas.
 - Set `ENABLE_DEMO=false` and `SEED_ON_START=false` in a real deployment.
 - Restrict Atlas network access to the deployment host.
 - The demo passwords above must be changed before production use.
