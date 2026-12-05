@@ -39,7 +39,7 @@ export function LiveRoom() {
   const getMachineLabel = (id) => state.machines.find((machine) => machine.id === id)?.label || id
   const getStudentTag = (id) => studentTag(state.users.find((user) => user.id === id))
 
-  function handleConfirmOverride() {
+  async function handleConfirmOverride() {
     if (!overrideReason.trim()) {
       return setFormError('A reason is required.')
     }
@@ -49,20 +49,20 @@ export function LiveRoom() {
 
     switch (pendingAction.kind) {
       case 'Release':
-        result = releaseBooking(target.id, reason)
+        result = await releaseBooking(target.id, reason)
         break
       case 'Extend check-in':
-        result = extendCheckIn(target.id, reason)
+        result = await extendCheckIn(target.id, reason)
         break
       case 'Resolve flag':
-        result = resolveFlag(target.id, reason)
+        result = await resolveFlag(target.id, reason)
         break
       default:
-        result = removeStrike(target.userId, reason)
+        result = await removeStrike(target.userId, reason)
     }
 
     if (!result.ok) {
-      return setFormError('This action could not be applied.')
+      return setFormError(result.message || 'This action could not be applied.')
     }
     toast(`${pendingAction.kind} completed.`)
     setPendingAction(null)

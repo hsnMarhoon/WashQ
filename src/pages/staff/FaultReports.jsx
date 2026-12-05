@@ -64,18 +64,17 @@ export function FaultReports() {
       new Date(booking.start) > new Date()
   ).length
 
-  function handleTriageReport() {
+  async function handleTriageReport() {
     if (!selectedReport) return
 
     if (dialogMode === 'dismiss' && !reason) {
       return setError('Select a reason.')
     }
-    const result =
-      dialogMode === 'confirm'
-        ? confirmReport(selectedReport.id, priority, note.trim())
-        : dismissReport(selectedReport.id, reason, note.trim())
+    const result = dialogMode === 'confirm'
+      ? await confirmReport(selectedReport.id, priority, note.trim())
+      : await dismissReport(selectedReport.id, reason, note.trim())
     if (!result.ok) {
-      return setError('This report could not be updated.')
+      return setError(result.message || 'This report could not be updated.')
     }
     toast(
       dialogMode === 'confirm'

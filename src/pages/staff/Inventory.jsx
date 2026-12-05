@@ -33,9 +33,9 @@ export function Inventory() {
     setErrors({})
   }
 
-  function handleSavePart() {
+  async function handleSavePart() {
     if (dialogMode === 'stock') {
-      const r = recordStock(selectedPartId, quantity)
+      const r = await recordStock(selectedPartId, quantity)
       if (!r.ok) {
         return setErrors({
           qty: 'Enter a positive whole number and select a part.',
@@ -59,7 +59,9 @@ export function Inventory() {
       qty: quantity,
       reorder: reorderLevel,
     }
-    const result = dialogMode === 'edit' ? updatePart(selectedPartId, payload) : addPart(payload)
+    const result = dialogMode === 'edit'
+      ? await updatePart(selectedPartId, payload)
+      : await addPart(payload)
     if (!result.ok) {
       return setErrors(
         result.errors || {
