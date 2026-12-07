@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: washq-swe363-team18
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build && npm ci --prefix "Backend Server" --omit=dev
+    startCommand: npm start --prefix "Backend Server"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: ''
+      - key: APP_TIMEZONE
+        value: Asia/Riyadh
+      - key: SERVE_FRONTEND
+        value: 'true'
+      - key: ENABLE_DEMO
+        value: 'false'
+      - key: SEED_ON_START
+        value: 'true'
