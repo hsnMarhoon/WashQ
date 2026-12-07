@@ -18,7 +18,11 @@ async function main() {
     })
   }
 
-  await connectDatabase()
+  const database = await connectDatabase()
+  if (config.isProduction) {
+    // Keep declared indexes in place on a fresh Atlas database without dropping existing ones.
+    await Promise.all(Object.values(database.models).map((model) => model.createIndexes()))
+  }
 
   if (config.seedOnStart && (await User.estimatedDocumentCount()) === 0) {
     console.log('[seed] empty database detected, seeding demo data')
