@@ -1,3 +1,4 @@
+import { extname, join } from 'node:path'
 import express from 'express'
 import mongoose from 'mongoose'
 import cors from 'cors'
@@ -15,7 +16,7 @@ import users from './routes/users.routes.js'
 import { announcementsRouter, flagsRouter, maintenanceRouter, statsRouter } from './routes/staff.routes.js'
 import { bookingsRouter, demoRouter, queuesRouter, reportsRouter } from './routes/workflows.routes.js'
 
-export function createApp() {
+export function createApp({ frontendDirectory } = {}) {
   const app = express()
   app.disable('x-powered-by')
   app.use(helmet(), compression())
@@ -37,8 +38,19 @@ export function createApp() {
     flags: flagsRouter, stats: statsRouter, demo: demoRouter,
   }
   for (const [path, router] of Object.entries(routes)) api.use('/' + path, router)
-  app.use(config.apiPrefix, api)
-  app.use((_req, _res, next) => next(ApiError.notFound('Route not found', 'ROUTE_NOT_FOUND')))
+  const notFound = (_req, _res, next) => next(ApiError.notFound('Route not found', 'ROUTE_NOT_FOUND'))
+  app.use(config.apiPrefix, api, notFound)
+  if (frontendDirectory) {
+    const assetsDirectory = join(frontendDirectory, 'assets')
+    app.use('/assets', express.static(assetsDirectory, { immutable: true, maxAge: '1y' }))
+    app.use('/assets', notFound)
+    app.use(express.static(frontendDirectory, { index: false }))
+    app.get('*', (req, res, next) => {
+      if (extname(req.path) || !req.accepts('html')) return next()
+      res.sendFile(join(frontendDirectory, 'index.html'))
+    })
+  }
+  app.use(notFound)
   app.use(errorResponse)
   return app
 }

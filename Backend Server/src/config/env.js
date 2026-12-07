@@ -16,6 +16,7 @@ const schema = z.object({
   TICK_MS: z.coerce.number().int().min(1000).default(15000),
   ENABLE_DEMO: booleanish.default('false'),
   SEED_ON_START: booleanish.default('false'),
+  SERVE_FRONTEND: booleanish.default('false'),
   BCRYPT_ROUNDS: z.coerce.number().int().min(8).max(15).default(10),
 })
 
@@ -45,6 +46,7 @@ export const config = Object.freeze({
   tickMs: raw.TICK_MS,
   enableDemo: raw.ENABLE_DEMO,
   seedOnStart: raw.SEED_ON_START,
+  serveFrontend: raw.SERVE_FRONTEND,
   bcryptRounds: raw.BCRYPT_ROUNDS,
   apiPrefix: '/api',
 })

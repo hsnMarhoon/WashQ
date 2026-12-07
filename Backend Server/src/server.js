@@ -1,4 +1,6 @@
+import { access } from 'node:fs/promises'
 import http from 'node:http'
+import { fileURLToPath } from 'node:url'
 import config from './config/env.js'
 import { connectDatabase, disconnectDatabase } from './config/database.js'
 import { createApp } from './app.js'
@@ -7,6 +9,15 @@ import { seedDatabase } from './seed/seed.js'
 import User from './models/User.js'
 
 async function main() {
+  const frontendDirectory = config.serveFrontend
+    ? fileURLToPath(new URL('../../dist/', import.meta.url))
+    : undefined
+  if (frontendDirectory) {
+    await access(new URL('../../dist/index.html', import.meta.url)).catch(() => {
+      throw new Error('Frontend build missing. Run npm run build from the repository root.')
+    })
+  }
+
   await connectDatabase()
 
   if (config.seedOnStart && (await User.estimatedDocumentCount()) === 0) {
@@ -14,7 +25,7 @@ async function main() {
     await seedDatabase({ now: new Date() })
   }
 
-  const app = createApp()
+  const app = createApp({ frontendDirectory })
   const server = http.createServer(app)
 
   server.listen(config.port, () => {
