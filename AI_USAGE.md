@@ -27,3 +27,21 @@ This file lists the AI tools used in the code phases of the project, as required
 | C02 | Mazen Mdkhali | DeepSeek V4.1 Flash (OpenCode) |Generate the Phase 5 Express/MongoDB backend and connect the Phase 4 front end to it. | Backend code (src/), seed data, README/Postman/Dockerfile, tests (tests/), Phase 4 API client and store.
 | C03 | Hassan Almarhoon | Claude (Sonnet 5.5) | Asked how to update the Phase 4 authorization pages (sign-in, sign-up, password reset) and the student pages (report a problem, check-in, notification settings, queue) to work with the new back end; got a list of the changes needed and example code. | SignIn.jsx, SignUp.jsx, ResetPassword.jsx, ReportProblem.jsx, CheckIn.jsx, Settings.jsx, QueuePage.jsx; shared API client and store. |
 | C04 | Khuram Mir | ChatGPT (GPT-6.2 Sol) |  Implement and review staff operations and front-end integration.  | Maintenance, announcements, flags, statistics, activity, staff UI and API documentation. |
+
+## Phase 6 – Deployment
+
+Date: 7 December 2026. Member: Khuram Usman Mir.
+
+| ID | Member | Tool (model) | Purpose | Files affected |
+| --- | --- | --- | --- | --- |
+| C01 | Khuram Usman Mir | OpenAI Codex (GPT-6.2 Sol) | Plan a single-service deployment, draft the hosting configuration and support production-mode verification and handoff documentation. | A01–A05 |
+| A01 | Khuram Usman Mir | OpenAI Codex (GPT-6.2 Sol) | Serve the Vite build from Express with a browser-route fallback and separate API errors. | `Backend Server/.env.example`, `Backend Server/src/app.js`, `Backend Server/src/config/env.js`, `Backend Server/src/server.js` |
+| A02 | Khuram Usman Mir | OpenAI Codex (GPT-6.2 Sol) | Configure the Render build, API health check and hosted environment variables. | `render.yaml` |
+| A03 | Khuram Usman Mir | OpenAI Codex (GPT-6.2 Sol) | Create declared MongoDB indexes before serving production requests. | `Backend Server/src/server.js` |
+| A04 | Khuram Usman Mir | OpenAI Codex (GPT-6.2 Sol) | Draft the deployment guide and live acceptance checks. | `README.md`, `docs/phase6-deployment.md` |
+| A05 | Khuram Usman Mir | OpenAI Codex (GPT-6.2 Sol) | Draft demo narration and the Phase 6 AI documentation. | Demo script, AI declaration draft, `AI_USAGE.md` |
+
+Local verification covered the Vite production build, Express startup with
+MongoDB and initial demo data, sign-in for all three roles, direct browser
+routes and API error responses. The staff cURL suite passed all 30 checks.
+The ZIP and full conversation exports belong in the Blackboard submission.
