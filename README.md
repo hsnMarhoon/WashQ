@@ -128,3 +128,9 @@ credentials, API keys or `.env` contents.
 ---
 
 © 2026 · KFUPM · SWE 363 · Team 18
+
+## Phase 6 – Deployment
+
+The [deployment guide](docs/phase6-deployment.md) covers the one-service Render
+setup, the Atlas database, demo accounts, and the live acceptance checks.
+Express serves the built React app and the API from the same HTTPS origin.
