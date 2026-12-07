@@ -27,3 +27,7 @@ This file lists the AI tools used in the code phases of the project, as required
 | C02 | Mazen Mdkhali | DeepSeek V4.1 Flash (OpenCode) |Generate the Phase 5 Express/MongoDB backend and connect the Phase 4 front end to it. | Backend code (src/), seed data, README/Postman/Dockerfile, tests (tests/), Phase 4 API client and store.
 | C03 | Hassan Almarhoon | Claude (Sonnet 5.5) | Asked how to update the Phase 4 authorization pages (sign-in, sign-up, password reset) and the student pages (report a problem, check-in, notification settings, queue) to work with the new back end; got a list of the changes needed and example code. | SignIn.jsx, SignUp.jsx, ResetPassword.jsx, ReportProblem.jsx, CheckIn.jsx, Settings.jsx, QueuePage.jsx; shared API client and store. |
 | C04 | Khuram Mir | ChatGPT (GPT-6.2 Sol) |  Implement and review staff operations and front-end integration.  | Maintenance, announcements, flags, statistics, activity, staff UI and API documentation. |
+
+## Phase 6 – Deployment
+
+No AI used: Mohamed Bukannan, Mazen Mdkhali, Hassan Almarhoon, Khuram Mir
